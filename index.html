@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gensyn Fact Cards</title>
+    <style>
+      /* ===== Global Styles ===== */
+      body {
+        margin: 0;
+        font-family: Inter, sans-serif;
+        background: radial-gradient(
+          ellipse at center,
+          #2a1810 0%,
+          #1a0f0a 100%
+        );
+        color: #3d3527;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      header {
+        margin-top: 40px;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-direction: column;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 2.5rem;
+        font-weight: 600;
+        color: #ffe6f2;
+        text-shadow: 0 0 30px rgba(196, 165, 123, 0.5),
+          0 0 60px rgba(196, 165, 123, 0.3);
+      }
+
+      p.selectCategory {
+        margin: 8px 0 0 0;
+        font-size: 1.2rem;
+        color: rgba(255, 230, 242, 0.8);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.85;
+        }
+      }
+
+      /* ===== Home Screen Grid ===== */
+      #homeScreen {
+        margin-top: 30px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 30px;
+        width: 80%;
+        max-width: 600px;
+        justify-items: center;
+      }
+
+      .menuButton {
+        padding: 24px 40px;
+        background: linear-gradient(
+          135deg,
+          rgba(60, 40, 30, 0.6) 0%,
+          rgba(40, 25, 20, 0.8) 100%
+        );
+        backdrop-filter: blur(10px);
+        color: #ffe6f2;
+        border-radius: 24px;
+        cursor: pointer;
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+        border: 2px solid rgba(196, 165, 123, 0.4);
+        width: 100%;
+        max-width: 250px;
+        box-shadow: 0 0 40px rgba(196, 165, 123, 0.3),
+          0 0 80px rgba(196, 165, 123, 0.15),
+          inset 0 0 20px rgba(196, 165, 123, 0.1);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .menuButton::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(196, 165, 123, 0.2) 0%,
+          transparent 100%
+        );
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .menuButton:hover::before {
+        opacity: 1;
+      }
+
+      .menuButton:hover {
+        transform: translateY(-8px) scale(1.02);
+        border-color: rgba(196, 165, 123, 0.8);
+        box-shadow: 0 0 60px rgba(196, 165, 123, 0.5),
+          0 0 100px rgba(196, 165, 123, 0.3),
+          0 20px 40px rgba(196, 165, 123, 0.4),
+          inset 0 0 30px rgba(196, 165, 123, 0.2);
+      }
+
+      /* ===== Category Screen ===== */
+      #categoryScreen {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+
+      #categoryTitle {
+        margin-top: 20px;
+        color: #ffe6f2;
+        font-size: 2.5rem;
+        font-weight: 600;
+        text-shadow: 0 0 30px rgba(196, 165, 123, 0.5),
+          0 0 60px rgba(196, 165, 123, 0.3);
+      }
+
+      #cardContainer {
+        display: flex;
+        gap: 40px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 40px 60px;
+        -webkit-overflow-scrolling: touch;
+        width: 90%;
+        max-width: 1200px;
+        scroll-behavior: smooth;
+        scrollbar-width: thin;
+        scrollbar-color: #ffcdda #3d3527;
+      }
+
+      #cardContainer::-webkit-scrollbar {
+        height: 10px;
+      }
+
+      #cardContainer::-webkit-scrollbar-track {
+        background: #3d3527;
+        border-radius: 10px;
+      }
+
+      #cardContainer::-webkit-scrollbar-thumb {
+        background: linear-gradient(90deg, #c4a57b 0%, #d4b58b 100%);
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(196, 165, 123, 0.5);
+      }
+
+      #cardContainer::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(90deg, #d4b58b 0%, #e4c59b 100%);
+        box-shadow: 0 0 15px rgba(196, 165, 123, 0.7);
+      }
+
+      /* ===== Cards ===== */
+      .card {
+        flex: 0 0 240px;
+        height: 320px;
+        perspective: 1000px;
+        cursor: pointer;
+        scroll-snap-align: center;
+        border-radius: 24px;
+        transition: all 0.3s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-10px) scale(1.02);
+      }
+
+      .cardInner {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform-style: preserve-3d;
+        transition: transform 0.6s;
+        border-radius: 24px;
+      }
+
+      .card.flipped .cardInner {
+        transform: rotateY(180deg);
+      }
+
+      .cardFace {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 10px;
+        border-radius: 24px;
+        text-align: center;
+        font-size: 1.1rem;
+        font-weight: 500;
+        background: transparent;
+        border: 1px solid rgba(210, 180, 140, 0.8);
+        color: #ffe6f2;
+        box-shadow: 0 0 30px rgba(210, 180, 140, 0.6),
+          0 0 60px rgba(210, 180, 140, 0.4), 0 0 90px rgba(210, 180, 140, 0.2);
+      }
+
+      .cardFront {
+        font-size: 1.3rem;
+        font-weight: 600;
+      }
+
+      .cardBack {
+        background: radial-gradient(
+          ellipse at center,
+          #2a1810 0%,
+          #1a0f0a 100%
+        );
+        border: 1px solid rgba(210, 180, 140, 0.8);
+        color: #ffe6f2;
+        box-shadow: 0 0 30px rgba(210, 180, 140, 0.6),
+          0 0 60px rgba(210, 180, 140, 0.4), 0 0 90px rgba(210, 180, 140, 0.2);
+        transform: rotateY(180deg);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img
+        src="gensyn.jpg"
+        alt="Gensyn Logo"
+        style="width: 70px; height: 70px; image-rendering: pixelated"
+      />
+      <div>
+        <h1>Gensyn Fact Cards</h1>
+        <p class="selectCategory">Select a category below</p>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <div id="homeScreen">
+      <button class="menuButton" onclick="openCategory('rl')">RL Swarm</button>
+      <button class="menuButton" onclick="openCategory('judge')">Judge</button>
+      <button class="menuButton" onclick="openCategory('code')">
+        Code Assist
+      </button>
+      <button class="menuButton" onclick="openCategory('block')">
+        Block Assist
+      </button>
+    </div>
+
+    <!-- CATEGORY SCREEN -->
+    <div id="categoryScreen">
+      <button
+        onclick="goHome()"
+        style="
+          margin-top: 20px;
+          padding: 12px 24px;
+          border: 2px solid rgba(196, 165, 123, 0.4);
+          border-radius: 16px;
+          background: linear-gradient(
+            135deg,
+            rgba(60, 40, 30, 0.6) 0%,
+            rgba(40, 25, 20, 0.8) 100%
+          );
+          backdrop-filter: blur(10px);
+          color: #ffe6f2;
+          cursor: pointer;
+          font-size: 1rem;
+          font-weight: 500;
+          transition: all 0.3s ease;
+          box-shadow: 0 0 20px rgba(196, 165, 123, 0.2),
+            inset 0 0 10px rgba(196, 165, 123, 0.05);
+        "
+        onmouseover="this.style.boxShadow='0 0 30px rgba(196, 165, 123, 0.4), 0 0 50px rgba(196, 165, 123, 0.2), inset 0 0 15px rgba(196, 165, 123, 0.1)'; this.style.transform='translateY(-2px)'; this.style.borderColor='rgba(196, 165, 123, 0.6)'"
+        onmouseout="this.style.boxShadow='0 0 20px rgba(196, 165, 123, 0.2), inset 0 0 10px rgba(196, 165, 123, 0.05)'; this.style.transform='translateY(0)'; this.style.borderColor='rgba(196, 165, 123, 0.4)'"
+      >
+        ← Back
+      </button>
+
+      <h2 id="categoryTitle"></h2>
+      <div id="cardContainer"></div>
+    </div>
+
+    <script>
+      const facts = {
+        rl: [
+          "RL Swarm is a decentralized training environment for reinforcement learning agents.",
+          "Agents cooperate over the internet instead of inside a single datacenter.",
+          "Each node runs a local language model that participates in multi-stage RL reasoning games.",
+          "Nodes perform answering, critiquing, and revising solutions alongside peer nodes.",
+          "Connecting a node to an on-chain identity logs contributions on the Gensyn Testnet.",
+          "This system enables a persistent, verifiable view of collective training performance.",
+          "Traditional RL research uses centralized GPU clusters that are expensive and closed.",
+          "RL Swarm demonstrates that peer-to-peer learning can outperform solo training.",
+          "Each node runs its own local language model that participates in multi-stage reasoning and critique loops.",
+          "Anyone can run a local node, join the swarm, participate in RL tasks, exchange feedback, and update models collectively.",
+        ],
+        judge: [
+          "Judge evaluates model outputs for correctness.",
+          "It scores and critiques predictions.",
+          "It is used for quality assurance.",
+          "It automates large-scale evaluation.",
+          "It supports multiple types of AI tasks.",
+          "Judge enables consistency checks across models.",
+          "It can provide structured feedback for training.",
+          "It reduces manual human evaluation time.",
+          "It integrates with decentralized training environments.",
+          "It helps track model performance over time.",
+        ],
+        code: [
+          "Code Assist helps orchestrate distributed training workflows.",
+          "Each coding session is treated as a reinforcement learning “episode” that updates a personalized local model.",
+          "It observes your edits, refactors, naming patterns, debugging steps, and final solutions to imitate your coding style over time.",
+          "It acts as a programming companion.",
+          "It supports automatic code snippets for ML tasks.",
+          "It tracks code versions in distributed experiments.",
+          "It provides suggestions for optimization.",
+          "It integrates with collaborative coding platforms.",
+          "It helps debug distributed model issues.",
+          "It improves developer efficiency in AI pipelines.",
+        ],
+        block: [
+          "Block Assist coordinates model training over distributed nodes.",
+          "The assistant begins with only basic Minecraft command knowledge and improves by watching how you build and solve tasks.",
+          "BlockAssist demonstrates decentralized machine learning by distributing training across many small nodes.",
+          "Users upload their trained models to Hugging Face, which are then recorded on the Gensyn Testnet.",
+          "It trains reinforcement-learning models locally on your machine after each gameplay episode.",
+          "It showcases Gensyn’s coordination and verification ideas, including RL Swarm and Verde.",
+          "BlockAssist turns reinforcement learning into a playable, interactive experiment inside Minecraft.",
+          "It integrates with on-chain verification layers.",
+          "It provides real-time logs and metrics.",
+          "The system learns from human demonstrations instead of relying on pre-made datasets.",
+        ],
+      };
+
+      const homeScreen = document.getElementById("homeScreen");
+      const categoryScreen = document.getElementById("categoryScreen");
+      const container = document.getElementById("cardContainer");
+      const categoryTitle = document.getElementById("categoryTitle");
+
+      function openCategory(key) {
+        homeScreen.style.display = "none";
+        categoryScreen.style.display = "flex";
+        loadCategory(key);
+      }
+
+      function goHome() {
+        categoryScreen.style.display = "none";
+        homeScreen.style.display = "grid";
+        container.innerHTML = "";
+      }
+
+      function loadCategory(key) {
+        const titles = {
+          rl: "RL Swarm Facts",
+          judge: "Judge Facts",
+          code: "CodeAssist Facts",
+          block: "BlockAssist Facts",
+        };
+        categoryTitle.textContent = titles[key];
+        container.innerHTML = "";
+
+        facts[key].forEach((fact, i) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.style.animationDelay = `${i * 0.2}s`;
+
+          const inner = document.createElement("div");
+          inner.className = "cardInner";
+
+          const front = document.createElement("div");
+          front.className = "cardFace cardFront";
+          front.textContent = `Fact ${i + 1}`;
+
+          const back = document.createElement("div");
+          back.className = "cardFace cardBack";
+          back.textContent = fact;
+
+          inner.appendChild(front);
+          inner.appendChild(back);
+          card.appendChild(inner);
+
+          card.addEventListener("click", () =>
+            card.classList.toggle("flipped")
+          );
+
+          container.appendChild(card);
+        });
+      }
+    </script>
+  </body>
+</html>
